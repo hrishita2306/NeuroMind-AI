@@ -1,0 +1,230 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resting EEG Results | NeuroMind AI</title>
+
+    <link rel="stylesheet" href="{% static 'analysis/css/style.css' %}">
+
+    <style>
+        .results-content {
+            padding: 30px;
+            color: #e8f3fa;
+        }
+
+        .results-header {
+            margin-bottom: 28px;
+        }
+
+        .results-header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .results-header p {
+            color: #91a8b9;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin: 25px 0;
+        }
+
+        .metric-card, .result-card {
+            background: #101f31;
+            border: 1px solid #23394d;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .metric-card span {
+            color: #91a8b9;
+            font-size: 13px;
+        }
+
+        .metric-card h2 {
+            color: #43d9e8;
+            font-size: 25px;
+            margin-top: 12px;
+        }
+
+        .result-card {
+            margin-bottom: 22px;
+        }
+
+        .result-card h2 {
+            font-size: 19px;
+            margin-bottom: 18px;
+        }
+
+        .result-image {
+            width: 100%;
+            border-radius: 10px;
+            display: block;
+            background: #fff;
+        }
+
+        .frequency-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .frequency-table th,
+        .frequency-table td {
+            padding: 14px;
+            border-bottom: 1px solid #293d50;
+            text-align: left;
+        }
+
+        .frequency-table th {
+            color: #43d9e8;
+        }
+
+        .frequency-table td {
+            color: #d6e5ef;
+        }
+
+        .status-note {
+            background: #102d35;
+            border-left: 3px solid #43d9e8;
+            border-radius: 8px;
+            padding: 16px;
+            color: #b9dce2;
+            margin-top: 20px;
+        }
+
+        @media(max-width: 850px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media(max-width: 550px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .results-content {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>NeuroMind AI</h2>
+            <p>EEG Analysis Framework</p>
+        </div>
+
+        <nav>
+            <a class="nav-item" href="{% url 'dashboard' %}">Dashboard</a>
+            <a class="nav-item" href="{% url 'eeg_analysis' %}">EEG Analysis</a>
+            <a class="nav-item" href="{% url 'mindfulness' %}">Mindfulness Study</a>
+            <a class="nav-item" href="{% url 'neurological' %}">Neurological Screening</a>
+            <a class="nav-item active" href="{% url 'resting_results' %}">Resting EEG Results</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="results-content">
+
+            <div class="results-header">
+                <h1>Resting EEG Analysis Results</h1>
+                <p>Signal processing and frequency-domain analysis</p>
+            </div>
+
+            <div class="metrics-grid">
+
+                <div class="metric-card">
+                    <span>Participant</span>
+                    <h2>{{ participant }}</h2>
+                </div>
+
+                <div class="metric-card">
+                    <span>EEG Channels</span>
+                    <h2>{{ channels }}</h2>
+                </div>
+
+                <div class="metric-card">
+                    <span>Sampling Rate</span>
+                    <h2>{{ sampling_rate }} Hz</h2>
+                </div>
+
+                <div class="metric-card">
+                    <span>Available Recordings</span>
+                    <h2>{{ total_recordings }}</h2>
+                </div>
+
+            </div>
+
+            <section class="result-card">
+                <h2>Raw EEG Signal Visualization</h2>
+                <img
+                    class="result-image"
+                    src="{% static 'analysis/results/raw_eeg_waveform.png' %}"
+                    alt="Raw EEG waveform from participant sub-059"
+                >
+                <p>Multichannel EEG signal recorded over a 10-second segment.</p>
+            </section>
+
+            <section class="result-card">
+                <h2>Frequency-Domain Analysis</h2>
+                <img
+                    class="result-image"
+                    src="{% static 'analysis/results/frequency_band_analysis.png' %}"
+                    alt="EEG frequency band power analysis"
+                >
+                <p>Power spectral density and frequency-band power distribution.</p>
+            </section>
+
+            <section class="result-card">
+                <h2>Frequency Band Measurements</h2>
+
+                <table class="frequency-table">
+                    <thead>
+                        <tr>
+                            <th>Frequency Band</th>
+                            <th>Absolute Power (µV²)</th>
+                            <th>Relative Power (%)</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in frequency_results %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td>{{ item.power }}</td>
+                            <td>{{ item.relative }}%</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </section>
+
+            <div class="status-note">
+                <strong>Analysis status:</strong>
+                EEG loading, signal visualization and frequency-band
+                feature extraction completed for the displayed participant.
+                These resting EEG results are not MBSR classification
+                or neurological diagnosis results.
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

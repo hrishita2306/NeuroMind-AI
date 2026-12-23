@@ -1,0 +1,998 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EEG Analysis | NeuroMind AI</title>
+
+    <link rel="stylesheet" href="{% static 'analysis/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'analysis/css/eeg.css' %}">
+
+    <style>
+        :root {
+            --bg: #080D0B;
+            --panel: #111B16;
+            --panel2: #17251D;
+            --green: #39FF88;
+            --green-soft: #8AFFB5;
+            --red: #FF4568;
+            --text: #E9F5EC;
+            --muted: #91A99A;
+            --border: rgba(57,255,136,.16);
+            --glow: 0 0 25px rgba(57,255,136,.10);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg) !important;
+            color: var(--text);
+        }
+
+        .app {
+            background:
+                radial-gradient(ellipse at 75% 5%, rgba(57,255,136,.07), transparent 35%),
+                radial-gradient(ellipse at 5% 80%, rgba(255,69,104,.045), transparent 30%),
+                var(--bg) !important;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            background: rgba(10,17,13,.97) !important;
+            border-right: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+        }
+
+        .brand-icon {
+            background: linear-gradient(135deg, var(--green), #0b9c53) !important;
+            color: #06130b !important;
+            box-shadow: 0 0 22px rgba(57,255,136,.3);
+        }
+
+        .brand h2 span {
+            color: var(--green) !important;
+        }
+
+        .nav-label {
+            color: #668272 !important;
+            letter-spacing: 2px;
+        }
+
+        .nav-item {
+            border: 1px solid transparent;
+            transition: .25s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(57,255,136,.07) !important;
+            border-color: var(--border);
+            color: var(--green) !important;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(57,255,136,.10) !important;
+            color: var(--green) !important;
+            border: 1px solid rgba(57,255,136,.24);
+            box-shadow: inset 3px 0 var(--green);
+        }
+
+        .status-dot,
+        .live-dot {
+            background: var(--green) !important;
+            box-shadow: 0 0 12px var(--green);
+        }
+
+        /* TOP BAR */
+
+        .topbar {
+            border-bottom: 1px solid rgba(57,255,136,.08);
+        }
+
+        .topbar h1 {
+            color: var(--text) !important;
+        }
+
+        .eyebrow {
+            color: var(--green) !important;
+            letter-spacing: 2px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .top-right {
+            color: var(--muted) !important;
+        }
+
+        /* INTRO */
+
+        .page-intro {
+            position: relative;
+            overflow: hidden;
+            padding: 35px;
+            margin: 25px 0;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            background:
+                linear-gradient(110deg, rgba(57,255,136,.09), transparent 55%),
+                linear-gradient(135deg, #132019, #0c1510);
+            box-shadow: var(--glow);
+            animation: fadeUp .7s ease both;
+        }
+
+        .page-intro::before {
+            content: "";
+            position: absolute;
+            width: 260px;
+            height: 260px;
+            right: -75px;
+            top: -115px;
+            border: 1px solid rgba(57,255,136,.18);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 25px rgba(57,255,136,.025),
+                0 0 0 55px rgba(57,255,136,.02);
+        }
+
+        .page-intro::after {
+            content: "〰";
+            position: absolute;
+            right: 45px;
+            bottom: 12px;
+            font-size: 100px;
+            color: rgba(57,255,136,.13);
+            transform: rotate(-10deg);
+            pointer-events: none;
+        }
+
+        .page-intro h2 {
+            font-size: clamp(25px, 3vw, 36px);
+            margin: 10px 0;
+            color: white;
+        }
+
+        .page-intro > p:last-of-type {
+            color: var(--muted);
+            max-width: 620px;
+            line-height: 1.8;
+        }
+
+        /* PANELS */
+
+        .eeg-panel {
+            background: linear-gradient(145deg, rgba(20,32,24,.97), rgba(12,20,15,.97)) !important;
+            border: 1px solid var(--border) !important;
+            border-radius: 18px !important;
+            padding: 25px !important;
+            box-shadow: 0 10px 35px rgba(0,0,0,.2);
+            transition: .3s ease;
+            animation: fadeUp .65s ease both;
+        }
+
+        .eeg-panel:hover {
+            border-color: rgba(57,255,136,.3) !important;
+            box-shadow: 0 12px 38px rgba(57,255,136,.055);
+        }
+
+        .eeg-panel h3 {
+            color: var(--text) !important;
+        }
+
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .panel-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 13px;
+            color: var(--green);
+            background: rgba(57,255,136,.1);
+            border: 1px solid var(--border);
+            font-size: 23px;
+        }
+
+        /* MAIN LAYOUT */
+
+        .eeg-layout {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* UPLOAD */
+
+        .upload-zone {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 250px;
+            padding: 28px;
+            text-align: center;
+            border: 1px dashed rgba(57,255,136,.4);
+            border-radius: 16px;
+            background: rgba(57,255,136,.035);
+            cursor: pointer;
+            transition: .3s ease;
+        }
+
+        .upload-zone:hover {
+            background: rgba(57,255,136,.08);
+            border-color: var(--green);
+            box-shadow: inset 0 0 35px rgba(57,255,136,.04);
+            transform: translateY(-3px);
+        }
+
+        .upload-symbol {
+            width: 60px;
+            height: 60px;
+            display: grid;
+            place-items: center;
+            border-radius: 18px;
+            background: rgba(57,255,136,.12);
+            border: 1px solid rgba(57,255,136,.25);
+            color: var(--green);
+            font-size: 30px;
+            margin-bottom: 15px;
+            box-shadow: 0 0 20px rgba(57,255,136,.1);
+        }
+
+        .upload-zone h3 {
+            margin: 5px 0;
+        }
+
+        .upload-zone p {
+            color: var(--muted);
+            margin: 8px 0;
+        }
+
+        .supported {
+            color: var(--green-soft);
+            font-size: 10px;
+            letter-spacing: 1.3px;
+            margin-top: 12px;
+        }
+
+        .upload-zone input {
+            margin-top: 15px;
+            max-width: 100%;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: #1c3023;
+            color: var(--green);
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 8px 12px;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        .file-info {
+            margin: 15px 0;
+            padding: 12px 15px;
+            border-radius: 10px;
+            color: var(--muted);
+            background: rgba(255,255,255,.025);
+            border: 1px solid rgba(255,255,255,.06);
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .analyze-button {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 11px;
+            background: linear-gradient(110deg, #39FF88, #13BD68);
+            color: #06130b;
+            font-size: 13px;
+            font-weight: 800;
+            letter-spacing: .4px;
+            cursor: pointer;
+            transition: .25s ease;
+            box-shadow: 0 5px 22px rgba(57,255,136,.15);
+        }
+
+        .analyze-button span {
+            margin-left: 8px;
+            font-size: 17px;
+        }
+
+        .analyze-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 28px rgba(57,255,136,.3);
+        }
+
+        .analyze-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .upload-message {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 14px;
+        }
+
+        .success-message {
+            color: var(--green) !important;
+            margin-top: 14px;
+        }
+
+        .error-message {
+            color: var(--red) !important;
+            margin-top: 14px;
+        }
+
+        /* INFORMATION PANEL */
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 16px 0;
+            border-bottom: 1px solid rgba(255,255,255,.065);
+        }
+
+        .info-row span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .info-row strong {
+            color: var(--green-soft);
+            font-size: 12px;
+            text-align: right;
+            overflow-wrap: anywhere;
+            max-width: 60%;
+        }
+
+        .info-row .pending {
+            color: var(--red);
+        }
+
+        .info-note {
+            display: flex;
+            gap: 12px;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 11px;
+            border: 1px solid rgba(57,255,136,.15);
+            background: rgba(57,255,136,.045);
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .info-note span {
+            color: var(--green);
+            font-size: 18px;
+        }
+
+        /* RESULTS */
+
+        .results-section {
+            margin-top: 25px;
+        }
+
+        .preview-tag {
+            color: var(--green);
+            border: 1px solid rgba(57,255,136,.25);
+            background: rgba(57,255,136,.08);
+            border-radius: 30px;
+            padding: 7px 12px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 1.3px;
+        }
+
+        /* SLIDING RESULT CARDS */
+
+        .results-grid {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 8px 3px 20px;
+            margin: 18px 0 25px;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--green) #17251D;
+        }
+
+        .results-grid::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .results-grid::-webkit-scrollbar-track {
+            background: #17251D;
+            border-radius: 10px;
+        }
+
+        .results-grid::-webkit-scrollbar-thumb {
+            background: var(--green);
+            border-radius: 10px;
+        }
+
+        .result-card {
+            position: relative;
+            overflow: hidden;
+            flex: 0 0 220px;
+            min-height: 125px;
+            scroll-snap-align: start;
+            padding: 20px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #19291f, #101a14);
+            border: 1px solid rgba(57,255,136,.17);
+            transition: .3s ease;
+        }
+
+        .result-card::after {
+            content: "";
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            right: -40px;
+            bottom: -45px;
+            border-radius: 50%;
+            background: rgba(57,255,136,.08);
+            transition: .3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--green);
+            box-shadow: 0 10px 28px rgba(57,255,136,.10);
+        }
+
+        .result-card:hover::after {
+            transform: scale(1.5);
+        }
+
+        .result-card span {
+            display: block;
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-card strong {
+            display: block;
+            color: var(--green);
+            font-size: 21px;
+            overflow-wrap: anywhere;
+        }
+
+        /* CHARTS */
+
+        .result-image {
+            display: block;
+            width: 100%;
+            margin: 18px 0 30px;
+            padding: 8px;
+            border-radius: 13px;
+            background: #f7faf8;
+            border: 1px solid rgba(57,255,136,.2);
+            box-shadow: 0 8px 30px rgba(0,0,0,.2);
+            transition: .3s ease;
+        }
+
+        .result-image:hover {
+            box-shadow: 0 0 25px rgba(57,255,136,.12);
+        }
+
+        /* TABLE */
+
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            overflow: hidden;
+            border-radius: 12px;
+        }
+
+        .result-table th {
+            color: var(--green);
+            background: rgba(57,255,136,.08);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-table th,
+        .result-table td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid rgba(128,128,128,.15);
+        }
+
+        .result-table td {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .result-table tr:hover td {
+            background: rgba(57,255,136,.035);
+            color: var(--text);
+        }
+
+        /* PLACEHOLDER */
+
+        .wave-placeholder {
+            position: relative;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            text-align: center;
+            border-radius: 13px;
+            border: 1px dashed rgba(57,255,136,.2);
+            background:
+                repeating-linear-gradient(
+                    90deg,
+                    transparent,
+                    transparent 39px,
+                    rgba(57,255,136,.025) 40px
+                ),
+                rgba(57,255,136,.025);
+        }
+
+        .wave-placeholder::before {
+            content: "〰 〰 〰 〰 〰";
+            position: absolute;
+            top: 25px;
+            color: rgba(57,255,136,.16);
+            font-size: 28px;
+            letter-spacing: 8px;
+        }
+
+        .wave-placeholder p {
+            max-width: 450px;
+            margin-top: 45px;
+            color: var(--muted);
+            line-height: 1.8;
+            font-size: 13px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 35px;
+            padding: 20px 0;
+            border-top: 1px solid var(--border);
+            color: #698174;
+            font-size: 9px;
+            letter-spacing: 1.5px;
+        }
+
+        /* ANIMATIONS */
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulseGreen {
+            0%, 100% { box-shadow: 0 0 5px rgba(57,255,136,.2); }
+            50% { box-shadow: 0 0 14px rgba(57,255,136,.6); }
+        }
+
+        .live-dot {
+            animation: pulseGreen 2s infinite;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 900px) {
+            .eeg-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .page-intro {
+                padding: 23px;
+            }
+
+            .eeg-panel {
+                padding: 18px !important;
+            }
+
+            .result-card {
+                flex-basis: 190px;
+            }
+
+            .info-row {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .info-row strong {
+                text-align: left;
+                max-width: 100%;
+            }
+
+            .result-table {
+                display: block;
+                overflow-x: auto;
+                white-space: nowrap;
+            }
+
+            footer {
+                flex-direction: column;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            <div>
+                <h2>NeuroMind<span> AI</span></h2>
+                <small>EEG RESEARCH PLATFORM</small>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <a class="nav-item" href="{% url 'dashboard' %}">
+            ◈ &nbsp; Dashboard
+        </a>
+
+        <a class="nav-item active" href="{% url 'eeg_analysis' %}">
+            ⌁ &nbsp; EEG Analysis
+        </a>
+
+        <a class="nav-item" href="{% url 'mindfulness' %}">
+            ◎ &nbsp; Mindfulness Study
+        </a>
+
+        <a class="nav-item" href="{% url 'neurological' %}">
+            ⌘ &nbsp; Neurological Screening
+        </a>
+
+        <div class="sidebar-bottom">
+            <div class="status-dot"></div>
+            Research environment
+            <small>LOCAL SYSTEM</small>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">WORKSPACE / SIGNAL PROCESSING</p>
+                <h1>EEG Analysis</h1>
+            </div>
+
+            <div class="top-right">
+                <span class="live-dot"></span>
+                System initialized
+            </div>
+        </header>
+
+        <section class="page-intro">
+            <p class="eyebrow">NEURAL SIGNAL EXPLORER</p>
+            <h2>Explore your EEG recordings.</h2>
+            <p>
+                Upload an EEG recording to inspect neural signals,
+                extract frequency features and visualize brain activity.
+            </p>
+        </section>
+
+        <section class="eeg-layout">
+
+            <div class="eeg-panel upload-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">DATA INPUT</p>
+                        <h3>Upload EEG recording</h3>
+                    </div>
+                    <span class="panel-icon">↑</span>
+                </div>
+
+                <form id="uploadForm"
+                      method="POST"
+                      enctype="multipart/form-data"
+                      action="{% url 'eeg_analysis' %}">
+
+                    {% csrf_token %}
+
+                    <label class="upload-zone" for="eegFile">
+                        <div class="upload-symbol">⇧</div>
+
+                        <h3>Choose your EEG file</h3>
+
+                        <p>Click to browse your computer</p>
+
+                        <span class="supported">
+                            EDF · BDF · GDF · FIF · SET · VHDR · CNT
+                        </span>
+
+                        <input type="file"
+                               id="eegFile"
+                               name="eeg_file"
+                               accept=".edf,.bdf,.gdf,.fif,.set,.vhdr,.cnt"
+                               required>
+                    </label>
+
+                    <div id="fileInfo" class="file-info">
+                        No file selected
+                    </div>
+
+                    <button type="submit"
+                            id="analyzeButton"
+                            class="analyze-button">
+                        Analyze EEG recording <span>→</span>
+                    </button>
+
+                    <p id="uploadMessage" class="upload-message">
+                        Select a recording to begin.
+                    </p>
+
+                </form>
+            </div>
+
+            <div class="eeg-panel info-panel">
+
+                <p class="eyebrow">RECORDING INFORMATION</p>
+                <h3>Signal overview</h3>
+
+                <div class="info-row">
+                    <span>Selected file</span>
+                    <strong id="infoName">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>File format</span>
+                    <strong id="infoFormat">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>File size</span>
+                    <strong id="infoSize">—</strong>
+                </div>
+
+                <div class="info-row">
+                    <span>Inspection status</span>
+                    <strong class="pending" id="infoStatus">
+                        Awaiting file
+                    </strong>
+                </div>
+
+                <div class="info-note">
+                    <span>ⓘ</span>
+                    Measurements will appear after the EEG recording
+                    is successfully processed.
+                </div>
+
+            </div>
+        </section>
+
+        {% if error_message %}
+        <section class="eeg-panel results-section">
+            <h3>Analysis could not be completed</h3>
+            <p class="error-message">{{ error_message }}</p>
+        </section>
+        {% endif %}
+
+        {% if analysis_result %}
+
+        <section class="eeg-panel results-section">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">ANALYSIS COMPLETE</p>
+                    <h3>Recording results</h3>
+                </div>
+
+                <span class="preview-tag">PROCESSED</span>
+            </div>
+
+            <p style="color:var(--muted);font-size:12px;">
+                Scroll horizontally to explore the recording metrics.
+            </p>
+
+            <div class="results-grid">
+
+                <div class="result-card">
+                    <span>EEG Channels</span>
+                    <strong>{{ analysis_result.channels }}</strong>
+                </div>
+
+                <div class="result-card">
+                    <span>Sampling Rate</span>
+                    <strong>{{ analysis_result.sampling_rate }} Hz</strong>
+                </div>
+
+                <div class="result-card">
+                    <span>Duration</span>
+                    <strong>{{ analysis_result.duration }} s</strong>
+                </div>
+
+                <div class="result-card">
+                    <span>Recording File</span>
+                    <strong>{{ analysis_result.filename }}</strong>
+                </div>
+
+            </div>
+
+            <p class="eyebrow">SIGNAL VISUALIZATION</p>
+            <h3>EEG Waveform</h3>
+
+            <img class="result-image"
+                 src="data:image/png;base64,{{ analysis_result.waveform }}"
+                 alt="Generated EEG waveform">
+
+            <p class="eyebrow">FREQUENCY DOMAIN ANALYSIS</p>
+            <h3>Frequency Band Power</h3>
+
+            <img class="result-image"
+                 src="data:image/png;base64,{{ analysis_result.frequency_plot }}"
+                 alt="EEG frequency band analysis">
+
+            {% if analysis_result.frequency_results %}
+
+            <h3>Frequency Feature Summary</h3>
+
+            <table class="result-table">
+                <thead>
+                    <tr>
+                        <th>Frequency Band</th>
+                        <th>Absolute Power (µV²)</th>
+                        <th>Relative Power (%)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for band in analysis_result.frequency_results %}
+                    <tr>
+                        <td>{{ band.name }}</td>
+                        <td>{{ band.power }}</td>
+                        <td>{{ band.relative }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% endif %}
+
+            <div class="info-note">
+                These results describe the recorded EEG signal.
+                They do not independently establish a neurological diagnosis
+                or meditation state.
+            </div>
+
+        </section>
+
+        {% endif %}
+
+        <section class="eeg-panel signal-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <p class="eyebrow">SIGNAL VISUALIZATION</p>
+                    <h3>EEG waveform preview</h3>
+                </div>
+
+                <span class="preview-tag">AWAITING ANALYSIS</span>
+            </div>
+
+            <div class="wave-placeholder">
+                <p>
+                    Upload and analyze an EEG recording to generate
+                    its waveform and frequency visualization.
+                </p>
+            </div>
+
+        </section>
+
+        <footer>
+            <span>NEUROMIND AI · EEG RESEARCH PLATFORM</span>
+            <span>ACADEMIC RESEARCH PROTOTYPE</span>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    const eegFile = document.getElementById("eegFile");
+    const fileInfo = document.getElementById("fileInfo");
+    const infoName = document.getElementById("infoName");
+    const infoFormat = document.getElementById("infoFormat");
+    const infoSize = document.getElementById("infoSize");
+    const infoStatus = document.getElementById("infoStatus");
+    const uploadMessage = document.getElementById("uploadMessage");
+    const uploadForm = document.getElementById("uploadForm");
+    const analyzeButton = document.getElementById("analyzeButton");
+
+    eegFile.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (!file) return;
+
+        const extension = file.name.split(".").pop().toUpperCase();
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+
+        fileInfo.textContent = file.name + " (" + sizeMB + " MB)";
+
+        infoName.textContent = file.name;
+        infoFormat.textContent = extension;
+        infoSize.textContent = sizeMB + " MB";
+        infoStatus.textContent = "Ready to inspect";
+        infoStatus.classList.remove("pending");
+
+        uploadMessage.textContent =
+            "File selected. Click Analyze EEG recording to continue.";
+
+        uploadMessage.className = "success-message";
+    });
+
+    uploadForm.addEventListener("submit", function (event) {
+
+        if (!eegFile.files.length) {
+            event.preventDefault();
+            uploadMessage.textContent = "Please select an EEG file first.";
+            uploadMessage.className = "error-message";
+            return;
+        }
+
+        analyzeButton.disabled = true;
+        analyzeButton.textContent = "Processing EEG recording...";
+
+        infoStatus.textContent = "Processing";
+        uploadMessage.textContent =
+            "Uploading and analyzing your EEG recording. Please wait.";
+
+    });
+</script>
+
+</body>
+</html>

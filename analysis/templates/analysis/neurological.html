@@ -1,0 +1,818 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neurological Screening | NeuroMind AI</title>
+
+    <link rel="stylesheet" href="{% static 'analysis/css/style.css' %}">
+
+    <style>
+        :root {
+            --bg: #080D0B;
+            --panel: #111B16;
+            --panel2: #17251D;
+            --green: #39FF88;
+            --green-soft: #8AFFB5;
+            --red: #FF4568;
+            --text: #E9F5EC;
+            --muted: #91A99A;
+            --border: rgba(57,255,136,.16);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background: var(--bg) !important;
+            color: var(--text);
+        }
+
+        .app {
+            background:
+                radial-gradient(ellipse at 80% 5%, rgba(57,255,136,.07), transparent 35%),
+                radial-gradient(ellipse at 5% 75%, rgba(255,69,104,.045), transparent 30%),
+                var(--bg) !important;
+        }
+
+        /* SIDEBAR */
+
+        .sidebar {
+            background: rgba(10,17,13,.97) !important;
+            border-right: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+        }
+
+        .brand-icon {
+            background: linear-gradient(135deg,var(--green),#0b9c53) !important;
+            color: #06130b !important;
+            box-shadow: 0 0 22px rgba(57,255,136,.3);
+        }
+
+        .brand h2 span { color: var(--green) !important; }
+
+        .nav-label {
+            color: #668272 !important;
+            letter-spacing: 2px;
+        }
+
+        .nav-item {
+            border: 1px solid transparent;
+            transition: .25s ease;
+        }
+
+        .nav-item:hover {
+            background: rgba(57,255,136,.07) !important;
+            border-color: var(--border);
+            color: var(--green) !important;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(57,255,136,.1) !important;
+            color: var(--green) !important;
+            border: 1px solid rgba(57,255,136,.24);
+            box-shadow: inset 3px 0 var(--green);
+        }
+
+        .status-dot, .live-dot {
+            background: var(--green) !important;
+            box-shadow: 0 0 12px var(--green);
+        }
+
+        /* GENERAL */
+
+        .eyebrow {
+            color: var(--green) !important;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        .topbar {
+            border-bottom: 1px solid rgba(57,255,136,.08);
+        }
+
+        .topbar h1 { color: var(--text) !important; }
+
+        .top-right { color: var(--muted) !important; }
+
+        .avatar {
+            background: rgba(57,255,136,.1) !important;
+            color: var(--green) !important;
+            border: 1px solid var(--border);
+        }
+
+        /* INTRO */
+
+        .screening-intro {
+            position: relative;
+            overflow: hidden;
+            margin: 28px 0;
+            padding: 36px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background:
+                linear-gradient(110deg,rgba(57,255,136,.09),transparent 55%),
+                linear-gradient(135deg,#132019,#0c1510);
+            box-shadow: 0 10px 35px rgba(0,0,0,.2);
+            animation: fadeUp .7s ease both;
+        }
+
+        .screening-intro::after {
+            content: "⌁";
+            position: absolute;
+            right: 35px;
+            bottom: -35px;
+            font-size: 180px;
+            color: rgba(57,255,136,.08);
+            pointer-events: none;
+        }
+
+        .screening-intro h2 {
+            margin: 12px 0;
+            font-size: clamp(25px,3vw,36px);
+            color: white;
+        }
+
+        .screening-intro h2 span { color: var(--green); }
+
+        .screening-intro p {
+            color: var(--muted);
+            line-height: 1.8;
+            max-width: 700px;
+        }
+
+        /* SECTION HEADINGS */
+
+        .section-heading {
+            margin-top: 32px;
+        }
+
+        .section-heading h2 {
+            color: var(--text);
+        }
+
+        /* PANELS */
+
+        .upload-panel, .result-panel {
+            margin-top: 24px;
+            padding: 27px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: linear-gradient(145deg,#142119,#0d1711);
+            box-shadow: 0 10px 35px rgba(0,0,0,.18);
+            animation: fadeUp .65s ease both;
+            transition: .3s ease;
+        }
+
+        .upload-panel:hover, .result-panel:hover {
+            border-color: rgba(57,255,136,.3);
+        }
+
+        .upload-panel h2, .result-panel h2 {
+            color: var(--text);
+        }
+
+        .welcome-text {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* CLASSIFICATION CARDS */
+
+        .screening-grid {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 10px 3px 20px;
+            margin-top: 15px;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--green) #17251D;
+        }
+
+        .screening-grid::-webkit-scrollbar {
+            height: 5px;
+        }
+
+        .screening-grid::-webkit-scrollbar-track {
+            background: #17251D;
+            border-radius: 10px;
+        }
+
+        .screening-grid::-webkit-scrollbar-thumb {
+            background: var(--green);
+            border-radius: 10px;
+        }
+
+        .class-card {
+            position: relative;
+            overflow: hidden;
+            flex: 0 0 280px;
+            min-height: 175px;
+            padding: 23px;
+            scroll-snap-align: start;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: linear-gradient(145deg,#19291f,#101a14);
+            transition: .3s ease;
+        }
+
+        .class-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--green);
+            box-shadow: 0 10px 30px rgba(57,255,136,.09);
+        }
+
+        .class-card::after {
+            content: "";
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            right: -40px;
+            bottom: -50px;
+            border-radius: 50%;
+            background: rgba(57,255,136,.07);
+        }
+
+        .class-card.abnormal-card {
+            border-color: rgba(255,69,104,.24);
+        }
+
+        .class-card.abnormal-card:hover {
+            border-color: var(--red);
+            box-shadow: 0 10px 30px rgba(255,69,104,.09);
+        }
+
+        .class-card.abnormal-card::after {
+            background: rgba(255,69,104,.09);
+        }
+
+        .module-tag {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 30px;
+            background: rgba(57,255,136,.1);
+            border: 1px solid rgba(57,255,136,.25);
+            color: var(--green);
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .abnormal-card .module-tag {
+            color: var(--red);
+            background: rgba(255,69,104,.09);
+            border-color: rgba(255,69,104,.25);
+        }
+
+        .class-card h3 {
+            margin: 17px 0 8px;
+            color: var(--text);
+            font-size: 20px;
+        }
+
+        .class-card p {
+            color: var(--muted);
+            line-height: 1.7;
+            font-size: 13px;
+        }
+
+        /* UPLOAD ZONE */
+
+        .upload-zone {
+            position: relative;
+            margin-top: 20px;
+            padding: 35px 20px;
+            text-align: center;
+            border: 1px dashed rgba(57,255,136,.4);
+            border-radius: 16px;
+            background: rgba(57,255,136,.035);
+            transition: .3s ease;
+        }
+
+        .upload-zone:hover {
+            background: rgba(57,255,136,.07);
+            border-color: var(--green);
+            box-shadow: inset 0 0 35px rgba(57,255,136,.04);
+        }
+
+        .upload-icon {
+            font-size: 38px;
+            color: var(--green);
+            margin-bottom: 10px;
+        }
+
+        .upload-zone h3 {
+            color: var(--text);
+            margin: 12px 0 7px;
+        }
+
+        .upload-zone p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .upload-button {
+            display: inline-block;
+            margin: 12px 5px 0;
+            padding: 12px 23px;
+            border: 1px solid rgba(57,255,136,.2);
+            border-radius: 9px;
+            background: linear-gradient(110deg,#39FF88,#13BD68);
+            color: #06130b;
+            font-weight: 800;
+            cursor: pointer;
+            transition: .25s ease;
+        }
+
+        .upload-button:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 23px rgba(57,255,136,.22);
+        }
+
+        .upload-button:disabled {
+            opacity: .55;
+            cursor: wait;
+        }
+
+        .file-name {
+            margin-top: 17px;
+            color: var(--green-soft);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        /* RESULTS */
+
+        .result-status {
+            margin-top: 18px;
+            padding: 22px;
+            border-radius: 14px;
+            background: rgba(255,255,255,.025);
+            border: 1px solid rgba(255,255,255,.08);
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .result-status.success {
+            border: 1px solid rgba(57,255,136,.3);
+            background: linear-gradient(145deg,rgba(57,255,136,.055),rgba(255,255,255,.015));
+        }
+
+        .result-status.error {
+            border: 1px solid rgba(255,69,104,.4);
+            background: rgba(255,69,104,.045);
+            color: #ffaaaa;
+        }
+
+        .result-status > strong {
+            color: var(--green-soft);
+            overflow-wrap: anywhere;
+        }
+
+        .result-label {
+            font-size: clamp(25px,4vw,34px);
+            font-weight: 800;
+            color: var(--green);
+            margin: 18px 0;
+            text-shadow: 0 0 18px rgba(57,255,136,.16);
+        }
+
+        .result-label.abnormal {
+            color: var(--red);
+            text-shadow: 0 0 18px rgba(255,69,104,.16);
+        }
+
+        /* PROBABILITY CARDS */
+
+        .probability-grid {
+            display: flex;
+            gap: 14px;
+            overflow-x: auto;
+            margin-top: 20px;
+            padding: 5px 2px 15px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: var(--green) #17251D;
+        }
+
+        .probability-card {
+            flex: 1 0 200px;
+            padding: 20px;
+            scroll-snap-align: start;
+            border-radius: 13px;
+            background: rgba(57,255,136,.045);
+            border: 1px solid rgba(57,255,136,.16);
+            transition: .3s ease;
+        }
+
+        .probability-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--green);
+        }
+
+        .probability-card.abnormal-prob {
+            background: rgba(255,69,104,.045);
+            border-color: rgba(255,69,104,.2);
+        }
+
+        .probability-card span {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .probability-card h3 {
+            margin-top: 9px;
+            color: var(--green);
+            font-size: 27px;
+        }
+
+        .probability-card.abnormal-prob h3 {
+            color: var(--red);
+        }
+
+        .probability-track {
+            height: 7px;
+            margin-top: 15px;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(255,255,255,.08);
+        }
+
+        .probability-fill {
+            width: 0;
+            height: 100%;
+            border-radius: 20px;
+            background: var(--green);
+            animation: fillBar 1.2s .2s ease forwards;
+        }
+
+        .probability-fill.red {
+            background: var(--red);
+        }
+
+        .note {
+            color: var(--muted);
+            font-size: 12px;
+            margin-top: 17px;
+            line-height: 1.7;
+        }
+
+        /* DATASET STATISTICS */
+
+        .stats-grid {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            padding: 10px 3px 20px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+            scrollbar-color: var(--green) #17251D;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+            flex: 0 0 225px;
+            padding: 21px;
+            scroll-snap-align: start;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            background: linear-gradient(145deg,#19291f,#101a14);
+            transition: .3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--green);
+            box-shadow: 0 10px 25px rgba(57,255,136,.08);
+        }
+
+        .stat-top {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .stat-top span:last-child {
+            color: var(--green);
+            font-size: 18px;
+        }
+
+        .stat-card h3 {
+            margin: 17px 0 8px;
+            color: var(--green);
+            font-size: 22px;
+        }
+
+        .stat-card p {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 35px;
+            padding: 20px 0;
+            border-top: 1px solid var(--border);
+            color: #698174;
+            font-size: 9px;
+            letter-spacing: 1.5px;
+        }
+
+        /* ANIMATIONS */
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fillBar {
+            to { width: var(--bar-width); }
+        }
+
+        .live-dot {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { box-shadow: 0 0 5px rgba(57,255,136,.2); }
+            50% { box-shadow: 0 0 14px rgba(57,255,136,.65); }
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width:700px) {
+            .screening-intro { padding: 23px; }
+            .upload-panel, .result-panel { padding: 19px; }
+            .class-card { flex-basis: 240px; }
+            .stat-card { flex-basis: 195px; }
+            footer { flex-direction: column; }
+        }
+
+        @media(prefers-reduced-motion:reduce) {
+            *,*::before,*::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="app">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            <div>
+                <h2>NeuroMind<span> AI</span></h2>
+                <small>EEG RESEARCH PLATFORM</small>
+            </div>
+        </div>
+
+        <div class="nav-label">WORKSPACE</div>
+        <a class="nav-item" href="{% url 'dashboard' %}">◈ &nbsp; Dashboard</a>
+        <a class="nav-item" href="{% url 'eeg_analysis' %}">⌁ &nbsp; EEG Analysis</a>
+        <a class="nav-item" href="{% url 'mindfulness' %}">◎ &nbsp; Mindfulness Study</a>
+        <a class="nav-item active" href="{% url 'neurological' %}">⌘ &nbsp; Neurological Screening</a>
+
+        <div class="sidebar-bottom">
+            <div class="status-dot"></div>
+            <span>Research environment</span>
+            <small>LOCAL SYSTEM</small>
+        </div>
+    </aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <div>
+                <p class="eyebrow">RESEARCH MODULE / EEG CLASSIFICATION</p>
+                <h1>Neurological Screening</h1>
+            </div>
+
+            <div class="top-right">
+                <span class="live-dot"></span>
+                Screening module
+                <div class="avatar">NM</div>
+            </div>
+        </header>
+
+        <section class="screening-intro">
+            <p class="eyebrow">MACHINE LEARNING × NEUROLOGICAL EEG</p>
+            <h2>EEG-based <span>Normal vs Abnormal</span> Classification</h2>
+            <p>
+                Analyse scalp EEG recordings using machine learning to
+                distinguish normal and abnormal EEG patterns. This module
+                is designed as an academic research prototype, not a clinical
+                diagnostic system.
+            </p>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <p class="eyebrow">CLASSIFICATION TARGET</p>
+                <h2>Screening categories</h2>
+                <p class="note">Two experimental classification classes</p>
+            </div>
+        </section>
+
+        <section class="screening-grid">
+
+            <div class="class-card">
+                <span class="module-tag">CLASS 0</span>
+                <h3>Normal EEG</h3>
+                <p>Recordings labelled normal in the clinical EEG dataset.</p>
+            </div>
+
+            <div class="class-card abnormal-card">
+                <span class="module-tag">CLASS 1</span>
+                <h3>Abnormal EEG</h3>
+                <p>Recordings labelled abnormal in the clinical EEG dataset.</p>
+            </div>
+
+        </section>
+
+        <section class="upload-panel">
+            <p class="eyebrow">INPUT DATA / EDF PROCESSING</p>
+            <h2>Upload EEG recording</h2>
+            <p class="welcome-text">
+                Select an EDF recording for experimental normal-versus-abnormal classification.
+            </p>
+
+            <form method="POST" enctype="multipart/form-data" id="screeningForm">
+                {% csrf_token %}
+
+                <div class="upload-zone">
+                    <div class="upload-icon">⇧</div>
+                    <h3>Choose an EEG file</h3>
+                    <p>Supported format for this model: EDF (.edf)</p>
+
+                    <input
+                        type="file"
+                        id="eegFile"
+                        name="eeg_file"
+                        accept=".edf"
+                        hidden
+                        required
+                    >
+
+                    <button class="upload-button" type="button"
+                            onclick="document.getElementById('eegFile').click()">
+                        Browse files
+                    </button>
+
+                    <div class="file-name" id="fileName">No file selected</div>
+
+                    <button class="upload-button" id="analyseButton" type="submit">
+                        Analyse EEG →
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <section class="result-panel">
+            <p class="eyebrow">MODEL OUTPUT / CLASSIFICATION</p>
+            <h2>Classification result</h2>
+
+            {% if error_message %}
+                <div class="result-status error">
+                    <strong>Analysis error</strong>
+                    <p>{{ error_message }}</p>
+                </div>
+
+            {% elif prediction_result %}
+                <div class="result-status success">
+                    <p>Analysis completed for:</p>
+                    <strong>{{ prediction_result.filename }}</strong>
+
+                    <div class="result-label {% if prediction_result.label == 'Abnormal' %}abnormal{% endif %}">
+                        {{ prediction_result.label }} EEG
+                    </div>
+
+                    <p>
+                        Predicted-class probability:
+                        <strong>{{ prediction_result.confidence }}%</strong>
+                    </p>
+
+                    <div class="probability-grid">
+
+                        <div class="probability-card">
+                            <span>Normal probability</span>
+                            <h3>{{ prediction_result.normal_probability }}%</h3>
+                            <div class="probability-track">
+                                <div class="probability-fill"
+                                     style="--bar-width:{{ prediction_result.normal_probability }}%;"></div>
+                            </div>
+                        </div>
+
+                        <div class="probability-card abnormal-prob">
+                            <span>Abnormal probability</span>
+                            <h3>{{ prediction_result.abnormal_probability }}%</h3>
+                            <div class="probability-track">
+                                <div class="probability-fill red"
+                                     style="--bar-width:{{ prediction_result.abnormal_probability }}%;"></div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <p class="note">
+                        Model: {{ prediction_result.model_name }} |
+                        Features processed: {{ prediction_result.feature_count }}
+                    </p>
+                </div>
+
+            {% else %}
+                <div class="result-status">
+                    No EEG analysis has been performed yet.
+                    Upload an EDF recording and select Analyse EEG to generate a prediction.
+                </div>
+            {% endif %}
+
+            <p class="note">
+                This is an experimental machine-learning research output, not a medical diagnosis.
+                Prediction probabilities are model estimates and should not be interpreted as
+                clinical certainty.
+            </p>
+        </section>
+
+        <section class="section-heading">
+            <div>
+                <p class="eyebrow">DATASET INFORMATION</p>
+                <h2>Clinical EEG dataset</h2>
+            </div>
+        </section>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top"><span>Dataset</span><span>◈</span></div>
+                <h3>NMT Scalp EEG</h3>
+                <p>Clinical EEG recordings</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top"><span>Recordings</span><span>⌁</span></div>
+                <h3>2,417</h3>
+                <p>Reported dataset recording count</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top"><span>Classification</span><span>◎</span></div>
+                <h3>Binary</h3>
+                <p>Normal vs abnormal</p>
+            </div>
+
+        </section>
+
+        <footer>
+            <span>NEUROMIND AI · NEUROLOGICAL SCREENING</span>
+            <span>ACADEMIC RESEARCH PROTOTYPE</span>
+        </footer>
+
+    </main>
+</div>
+
+<script>
+    const eegFile = document.getElementById("eegFile");
+    const fileName = document.getElementById("fileName");
+    const screeningForm = document.getElementById("screeningForm");
+    const analyseButton = document.getElementById("analyseButton");
+
+    eegFile.addEventListener("change", function () {
+        const file = this.files[0];
+
+        fileName.textContent = file
+            ? file.name + " · " + (file.size / (1024 * 1024)).toFixed(2) + " MB"
+            : "No file selected";
+    });
+
+    screeningForm.addEventListener("submit", function (event) {
+        if (!eegFile.files.length) {
+            event.preventDefault();
+            fileName.textContent = "Please select an EDF file first.";
+            fileName.style.color = "var(--red)";
+            return;
+        }
+
+        analyseButton.disabled = true;
+        analyseButton.textContent = "Processing EEG...";
+
+    });
+</script>
+
+</body>
+</html>

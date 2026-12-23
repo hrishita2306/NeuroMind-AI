@@ -1,0 +1,196 @@
+
+.mind-intro {
+    padding: 25px 0 10px;
+}
+
+.mind-intro h2 {
+    font: 600 29px 'Space Grotesk', sans-serif;
+    margin: 14px 0 10px;
+}
+
+.mind-intro h2 span {
+    color: var(--cyan);
+}
+
+.mind-intro > p:last-child {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.mind-section {
+    margin-top: 34px;
+}
+
+.research-tag {
+    color: var(--cyan);
+    font-size: 9px;
+    letter-spacing: 1.3px;
+}
+
+.conditions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.condition-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.condition-card.rest {
+    border-top: 2px solid var(--blue);
+}
+
+.condition-card.meditation {
+    border-top: 2px solid var(--purple);
+}
+
+.condition-number {
+    position: absolute;
+    right: 15px;
+    top: 15px;
+    color: #42516a;
+    font: 600 22px 'Space Grotesk', sans-serif;
+}
+
+.condition-type {
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+.condition-card h3 {
+    font: 600 24px 'Space Grotesk', sans-serif;
+    margin: 20px 0 9px;
+}
+
+.condition-card p {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.7;
+    min-height: 50px;
+}
+
+.algorithms-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+
+.algorithm-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+.algorithm-icon {
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: rgba(87,224,208,.1);
+    color: var(--cyan);
+    font: 600 18px 'Space Grotesk', sans-serif;
+    margin-bottom: 18px;
+}
+
+.algorithm-index {
+    color: var(--muted);
+    font-size: 8px;
+    letter-spacing: 1.2px;
+}
+
+.algorithm-card h3 {
+    font: 600 15px 'Space Grotesk', sans-serif;
+    margin: 9px 0;
+}
+
+.algorithm-card p {
+    color: var(--muted);
+    font-size: 10px;
+    margin-bottom: 17px;
+}
+
+.model-status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 5px;
+    background: rgba(232,191,118,.09);
+    color: #e8bf76;
+    font-size: 8px;
+    letter-spacing: 1px;
+}
+
+.dataset-section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 24px;
+}
+
+.dataset-section h2 {
+    font: 600 19px 'Space Grotesk', sans-serif;
+    margin: 8px 0;
+}
+
+.dataset-section > div:first-child > p:last-child {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.dataset-status {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.dataset-status > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 15px;
+    background: rgba(255,255,255,.025);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.dataset-status strong {
+    font-size: 12px;
+}
+
+.dataset-status > div > span:last-child {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.status-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.pending-indicator {
+    background: #e8bf76;
+}
+
+@media(max-width: 1100px) {
+    .conditions-grid, .algorithms-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .conditions-grid, .algorithms-grid, .dataset-status {
+        grid-template-columns: 1fr;
+    }
+}
